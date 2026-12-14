@@ -1,0 +1,26 @@
+name: Import application integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-integration.yml'
+permissions:
+  contents: write
+concurrency:
+  group: aaa-integration-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import application-side integration only
+        run: python3 migration/import_integration.py
+      - name: Commit verified integration
+        run: |
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Import isolated app-side SDK adapters and mixed HeadSwap files"
+          git push origin HEAD:main
