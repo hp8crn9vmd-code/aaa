@@ -1,0 +1,26 @@
+name: Import HeadSwap foundation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-foundation.yml'
+permissions:
+  contents: write
+concurrency:
+  group: aaa-foundation-import
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import pinned non-protocol foundation
+        run: python3 migration/import_foundation.py
+      - name: Commit verified source
+        run: |
+          git add --all
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Import verified HeadSwap Desktop non-protocol foundation"
+          git push origin HEAD:main
